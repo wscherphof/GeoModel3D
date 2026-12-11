@@ -174,6 +174,16 @@ Fields of the project file:
 - **Alignments:** `alignments` lists the lines of the project, each with a `name` and its `points` (`x`, `y`, and a `chainage` at every point or at none). It may also have a `start` chainage and `design` levels: `chainage` and `top`, and `bottom` for a crown and invert.
 - **CPTs:** `cpts` lists the cone penetration tests, each with an `id`, its position `x`, `y` and start level `z` (`null` to start at the model's ground), and its readings as lists of one length: `depth` (m below the start), `qc` (MPa) and, where measured, `fs` (kPa), `u2` (kPa), `rf` (%) and `qt` (MPa), with `null` for a missing reading. It may also have the cone's net area ratio `a`, a `date`, a `predrill` depth, and its `layers` (`from`, `to`, `unit`, and the soil as `name`). `cptLayers: true` builds the model with the CPT layers, and `cptRules` give them their units (else `rules` do).
 
+## From the page that opens the app
+
+A web page can open the app in a window of its own and hand it a project in the browser, without a file:
+
+1. It opens the app with `?opener=1`, for example `window.open("geomodel3d/?opener=1", "geomodel3d")`. The app then shows a placeholder, "Waiting for the project…", rather than a sample site, so it fetches no map tiles or terrain.
+2. When it is ready, the app posts `{type: "ready"}` to `window.opener`.
+3. The page answers with `{type: "project", name: "site.json", text: "<file contents>"}`. The app imports `text` as a file named `name`, as **Import** would: a project JSON, typically.
+
+The app hears only its opener, and only from its own origin: serve it from the origin of the page that opens it. It posts `ready` again after every reload, so a page that answers each `ready` gets its project shown again.
+
 ## Workspace JSON
 
 **Save workspace** writes `format: "geomodel3d-workspace"`, `version: 4`: the unfinished tables (`draft`), the revision history (`revisions`, each with a complete project), named `scenarios`, and two pools that store repeated content once:
