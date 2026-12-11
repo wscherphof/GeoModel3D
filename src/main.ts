@@ -24,6 +24,7 @@ import {SectionField,sectionField,availableFields,columnAt,stressAt,unitWeights,
 import {formatValue,propertyDef} from "./properties";
 import {Crs,crsRegistry,projectCrs,findCrs,customCrs,searchCrs,suggestCrs,toProjected,toGeographic,outsideArea} from "./crs";
 import {fetchTerrain,elevationSources,mapSources,covers,tileUrl,parseGsiTile,decodeTerrarium,mapTiles,tileXY,ElevationSource,TileSource} from "./tiles";
+import {openerMode,receiveFromOpener,waitingProject} from "./opener";
 import {applyUnitRules} from "./rules";
 import {reportHtml,loggedIntervalsTable} from "./report";
 import {createInputWorkspace,InputModelContext} from "./input";
@@ -106,7 +107,9 @@ const keepFragment=cutOn.lessThan(0.5).or(dot(positionWorld.xy,cutNormal).add(cu
 let dirty=2;
 const invalidate=()=>{dirty=2};
 
-let project:GeoProject=sampleProjects[0];
+// Opened to show a project from the window that opened it: wait for it rather than open a sample site (src/opener.ts).
+const fromOpener=openerMode();
+let project:GeoProject=fromOpener?waitingProject:sampleProjects[0];
 let imported:GeoProject|null=null;
 let model:GeoModel;
 let provisionalVolumes=false;
@@ -2271,6 +2274,7 @@ document.body.dataset.sheet="";
 // The bars are measured before the first model is framed between them.
 layoutCompact();
 loadProject(project);
+if(fromOpener)receiveFromOpener(file=>void importFileList([file]));
 if(location.hash==="#input")setMode("input");
 // Keep the current project available for editing and export if the GPU driver stops during a frame.
 function stopRendering(){
